@@ -52,7 +52,7 @@ export async function updatePayRate(rate) {
     p_x_rate: rate.xPayRate,
     p_y_rate: rate.yPayRate,
     p_x_overtime_rate: rate.xOvertimeHourRate,
-    p_y_overtime_rate: rate.yOvertimeHourRate,
+    p_y_overtime_rate: rate.yOvertimeHourRate
   });
 }
 

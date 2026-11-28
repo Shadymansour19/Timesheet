@@ -19,13 +19,13 @@ function payRateFields(initial = {}, { edit = false } = {}) {
 }
 
 function readRateFields(fields, departmentId) {
-  const values = [fields.x, fields.y, fields.overtime].map(({ input }) => Number(input.value));
+  const values = [fields.x, fields.y, fields.xOvertime, fields.yOvertime].map(({ input }) => Number(input.value));
   if (!fields.level.input.value.trim() || !fields.position.input.value.trim() || values.some((value) => !Number.isFinite(value) || value < 0)) {
     throw new Error(t('pay_rate_invalid'));
   }
   return {
     level: fields.level.input.value.trim(), departmentId, position: fields.position.input.value.trim(),
-    xPayRate: values[0], yPayRate: values[1], overtimeHourRate: values[2],
+    xPayRate: values[0], yPayRate: values[1], xOvertimeHourRate: values[2], yOvertimeHourRate: values[3],
   };
 }
 
