@@ -59,7 +59,10 @@ export async function fetchMonth(userId, y, m) {
   const byDay = {};
   byDay[prev2] = { ...rec(prev2, true), outer: true }; byDay[next2] = { ...rec(next2, true), outer: true };
   byDay[prevDate] = rec(prevDate, true);                       // the day before and the day after the month are editable like the month days (ctx = not part of the month's totals)
-  for (let i = 1; i <= daysIn(y, m); i++) { const day = ymd(y, m, i); byDay[day] = rec(day, false); }
+  for (let i = 1; i <= daysIn(y, m); i++) { 
+    const day = ymd(y, m, i); 
+    byDay[day] = rec(day, false); 
+  }
   byDay[nextDate] = rec(nextDate, true);
   return { byDay, moves: new Set([...d.moves].filter((k) => k.startsWith(userId + '|')).map((k) => k.slice(userId.length + 1))) };
 }

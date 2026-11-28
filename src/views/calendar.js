@@ -32,6 +32,7 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
   const yOk = () => (admin ? person?.y_allowed : state.profile.y_allowed) !== false;       // may this person have Y (shift days)? if not, Y is left out of the legend, the totals and the cycle
   const root = h('section', { class: 'cal' });
   let data = {};                 // shown values by day (optimistic)
+  let rate, tripRate;
   let pay = null;
   let editWindow = null;
   let mode = 'cycle';            // admin only: 'cycle' | 'details'
@@ -44,7 +45,13 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
   let savingDraft = false;
   let moves = new Set(), lastSig = '';   // the departures moved onto their last working day
   let dragging = false, pendingDraw = false;      // while a drag-fill gesture runs nothing is re-rendered (the gesture would be lost)
-  const redraw = () => { if (dragging) pendingDraw = true; else draw(); };
+  const redraw = () => { 
+    if (dragging) {
+      pendingDraw = true; 
+    } else {
+      draw(); 
+    }
+  };
   let wver = 0;                  // bumped whenever a save starts or ends: a background read that overlapped one is stale and is dropped
 
   const todayStr = (() => { const n = new Date(); return ymd(n.getFullYear(), n.getMonth(), n.getDate()); })();
@@ -61,32 +68,60 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
   const canLeaveDraft = () => !hasDraft() || window.confirm(t('unsaved_changes'));
 
   async function load({ quiet = false } = {}) {
-    if (!quiet) root.replaceChildren(h('p', { class: 'muted center' }, t('loading')));
-    if (quiet && busy.size) { refetch(); return; }          // a save is in flight: read after it
+    if (!quiet) {
+      root.replaceChildren(h('p', { class: 'muted center' }, t('loading')));
+    }
+    if (quiet && busy.size) { 
+      refetch(); 
+      return; 
+    }          // a save is in flight: read after it
     const v0 = wver;
     let fresh, win = editWindow, mv = new Set();
     try {
-      let r, rate, tripRate;
+      let r;
       const p = personRow();
       const ratePromise = !admin && p?.level != null && p?.position ? fetchPayRate(p.level, dept, p.position) : Promise.resolve(null);
       const tripRatePromise = !admin && p ? fetchTripPayRate(p.residence || 'inside') : Promise.resolve(null);
       [r, win, rate, tripRate] = await Promise.all([fetchMonth(uid, cursor.y, cursor.m), admin ? null : fetchEditWindow(), ratePromise, tripRatePromise]);
-      fresh = r.byDay; mv = r.moves;
+      fresh = r.byDay; 
+      mv = r.moves;
       pay = rate && tripRate ? calculateMonthlyPay({ days: fresh, rates: { ...rate, tripPayRate: tripRate.rate }, moves: mv }) : null;
+    } catch { 
+      if (!quiet) {
+        root.replaceChildren(h('p', { class: 'error' }, t('load_error'))); return; 
+      }
     }
-    catch { if (!quiet) root.replaceChildren(h('p', { class: 'error' }, t('load_error'))); return; }
-    if (quiet && (busy.size || v0 !== wver)) { refetch(); return; }   // a save started / finished while we were reading: this read may predate it
+
+    if (quiet && (busy.size || v0 !== wver)) { 
+      refetch(); 
+      return; 
+    }   // a save started / finished while we were reading: this read may predate it
+    
     const sig = JSON.stringify([...mv].sort());
     if (quiet && sameMonth(fresh, data) && sig === lastSig) return;   // nothing new
-    data = fresh; editWindow = win; moves = mv; lastSig = sig;
-    confirmedMoves.clear(); mv.forEach((day) => confirmedMoves.add(day));
-    for (const [day, v] of Object.entries(data)) if (!busy.has(day)) confirmed[day] = v.status;
+    data = fresh; 
+    editWindow = win; 
+    moves = mv; 
+    lastSig = sig;
+    confirmedMoves.clear(); 
+    mv.forEach((day) => confirmedMoves.add(day));
+    for (const [day, v] of Object.entries(data)) {
+      if (!busy.has(day)) {
+        confirmed[day] = v.status;
+      }
+    }
     if (draftMode) {
       for (const [day, status] of draftStatuses) {
         const v = data[day] ?? { status: 'E', eff: 'E', ot: 0, hol: false };
         data[day] = { ...v, status, eff: effOf(status, v.hol) };
       }
-      for (const [day, on] of draftMoves) { if (on) moves.add(day); else moves.delete(day); }
+      for (const [day, on] of draftMoves) { 
+        if (on) {
+          moves.add(day); 
+        } else {
+          moves.delete(day); 
+        }
+      }
     }
     redraw();
   }
@@ -106,13 +141,27 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
     if (cur.status === next && !patch) return;
     data[day] = { ...cur, status: next, eff: effOf(next, cur.hol) };
     if (draftMode) {
-      if ((confirmed[day] ?? 'E') === next) draftStatuses.delete(day); else draftStatuses.set(day, next);
+      if ((confirmed[day] ?? 'E') === next) {
+        draftStatuses.delete(day); 
+      } else {
+        draftStatuses.set(day, next);
+      }
+
       if (next === 'E' && moves.has(day)) {
-        if (confirmedMoves.has(day)) draftMoves.set(day, false); else draftMoves.delete(day);
+        if (confirmedMoves.has(day)) { 
+          draftMoves.set(day, false); 
+        } else {
+          draftMoves.delete(day);
+        }
         moves.delete(day);
       }
+
       normalCalendarDirty = !!hasDraft();
-      if (patch) patch(); else redraw();
+      if (patch) {
+        patch(); 
+      } else {
+        redraw();
+      }
       return;
     }
     want[day] = next;
@@ -138,19 +187,39 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
 
   async function saveDraft() {
     if (!draftMode || !hasDraft() || savingDraft) return;
-    savingDraft = true; busy.add('__draft'); wver++; redraw();
+    savingDraft = true; 
+    busy.add('__draft'); 
+    wver++; 
+    redraw();
     try {
       await saveMyCalendar(
         [...draftStatuses].map(([day, status]) => ({ day, status })),
         [...draftMoves].map(([day, on]) => ({ day, on })),
       );
-      for (const [day, status] of draftStatuses) confirmed[day] = status;
-      for (const [day, on] of draftMoves) { if (on) confirmedMoves.add(day); else confirmedMoves.delete(day); }
-      draftStatuses.clear(); draftMoves.clear(); normalCalendarDirty = false;
+      for (const [day, status] of draftStatuses) {
+        confirmed[day] = status;
+      }
+      for (const [day, on] of draftMoves) { 
+        if (on) {
+          confirmedMoves.add(day); 
+        } else {
+          confirmedMoves.delete(day); 
+        }
+      }
+      draftStatuses.clear(); 
+      draftMoves.clear(); 
+      normalCalendarDirty = false;
+      pay = rate && tripRate ? calculateMonthlyPay({ days: data, rates: { ...rate, tripPayRate: tripRate.rate }, moves: confirmedMoves }) : null;
       toast(t('changes_saved'), 'success');
+      redraw();
     } catch (e) {
       toast(e.code === '42501' ? t('edit_denied') : e.code === '22023' && e.message?.includes('Y is not allowed') ? t('y_not_allowed') : t('save_failed'));
-    } finally { savingDraft = false; busy.delete('__draft'); wver++; redraw(); }
+    } finally { 
+      savingDraft = false; 
+      busy.delete('__draft'); 
+      wver++; 
+      redraw(); 
+    }
   }
 
   // Help text lives behind the "i" button (keeps the calendar compact)
@@ -272,11 +341,17 @@ export function calendarView({ userId, admin = false, person = null, readOnly = 
     const lead = (first.getDay() - WEEK_START + 7) % 7;
     const cells = [];
     const n = daysIn(cursor.y, cursor.m), [pd, nd] = edgeDates();
-    for (let i = 0; i < (lead === 0 ? 6 : lead - 1); i++) cells.push(h('span', { class: 'pad' }));        // the day before day 1 sits right in front of it (a row of its own when the month starts the week)
+    for (let i = 0; i < (lead === 0 ? 6 : lead - 1); i++) {
+      cells.push(h('span', { class: 'pad' }));        // the day before day 1 sits right in front of it (a row of its own when the month starts the week)
+    }
     cells.push(cell(pd));
-    for (let d = 1; d <= n; d++) cells.push(cell(ymd(cursor.y, cursor.m, d)));
+    for (let d = 1; d <= n; d++) {
+      cells.push(cell(ymd(cursor.y, cursor.m, d)));
+    }
     cells.push(cell(nd));
-    for (let i = 0; i < ((7 - ((lead + n + 1) % 7)) % 7); i++) cells.push(h('span', { class: 'pad' }));
+    for (let i = 0; i < ((7 - ((lead + n + 1) % 7)) % 7); i++) {
+      cells.push(h('span', { class: 'pad' }));
+    }
 
     const weekdays = [...Array(7)].map((_, i) =>
       h('span', { class: 'wd' }, fmt({ weekday: 'short' }, new Date(2023, 0, 1 + ((i + WEEK_START) % 7)))));
