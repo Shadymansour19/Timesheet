@@ -16,6 +16,7 @@ import { canUseDevicePasskeyLock, isDeviceLockEnabled, setDeviceLockEnabled } fr
 
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 let closeOnOutside;
+let prev = null;   // { idx, n } of the previous render: the notch slides and the button jumps only on a real tab change
 const withFlip = (svg) => { svg.classList.add('flip'); return svg; };   // direction arrows mirror in right-to-left
 
 function addAccountDialog() {
@@ -121,17 +122,18 @@ export function shell(content, { onLang }) {
   const here = location.hash.replace(/^#/, '');
   // Top tabs on wide screens; on phones the same links become an icon bar fixed to the bottom (hidden when there is only one tab).
   const items = navFor();
-  // Phone bar: the landing tab is the raised round button in the middle (notch), the other tabs sit left / right of it. The DOM order
-  // (landing tab, left ones, gap, right ones) equals the route order, so the wide-screen top tabs are unchanged.
-  const link = (r, cls = '') => h('a', { href: '#' + r.path, class: (cls + (here === r.path ? ' active' : '')).trim(), title: t(r.label), 'aria-current': here === r.path ? 'page' : false },
+  const idx = items.findIndex((r) => r.path === here);                 // -1 on sub-pages (account, person)
+  const changed = idx >= 0 && prev && prev.n === items.length && prev.idx !== idx;
+  const link = (r, i) => h('a', { href: '#' + r.path, class: i === idx ? (changed ? 'active jump' : 'active') : '', title: t(r.label), 'aria-current': i === idx ? 'page' : false },
     r.icon ? h('span', { class: 'ico' }, icon(r.icon, 22)) : null, h('span', { class: 'lbl' }, t(r.label)));
-  const [primary, ...others] = items, cut = Math.ceil(others.length / 2);
-  // only a FIVE-tab bar gets the raised middle button; with fewer tabs the bar is flat (all tabs equal, in route order)
-  const raised = items.length === 5;
-  const nav = h('nav', { class: 'nav' + (items.length < 2 ? ' solo' : '') + (raised ? ' raised' : ''), style: `--n:${Math.max(items.length, 1)}`, 'aria-label': t('app_name') },
-    ...(raised
-      ? [link(primary, 'nav-center'), ...others.slice(0, cut).map((r) => link(r)), h('span', { class: 'nav-gap', 'aria-hidden': 'true' }), ...others.slice(cut).map((r) => link(r))]
-      : items.map((r) => link(r))));
+  const raised = items.length > 1;                                      // every bar with more than one tab gets the notch
+  const nav = h('nav', { class: 'nav' + (items.length < 2 ? ' solo' : '') + (raised ? ' raised' : '') + (idx < 0 ? ' idle' : ''),
+    style: `--n:${Math.max(items.length, 1)};--i:${changed ? prev.idx : Math.max(idx, 0)}`, 'aria-label': t('app_name') },
+    ...items.map(link));
+  // start the notch at the old tab, then move it to the new one so the CSS transition can slide it
+  if (changed) requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--i', idx)));
+  if (idx >= 0) prev = { idx, n: items.length };
+  
   const home = navFor()[0];
   // sub-pages (change password, one person's timesheet) get a Back link to where they came from
   const sub = here === '/account' || here.startsWith('/person/');

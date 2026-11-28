@@ -389,11 +389,30 @@ a.btn.primary { color: #fff; }
   .nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 2px; border: 0; font-size: .68rem; font-weight: 500; min-width: 0; }
   .nav a.active { border: 0; color: var(--brand); font-weight: 700; }
   /* FIVE tabs only: dark bar with a notch and the landing tab as a raised round button in the middle; the others left / right of it */
+  
+  /* every bar with 2+ tabs: dark bar, the notch sits under the ACTIVE tab (same curve as before, only shifted) */
   .nav.raised { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(var(--n, 5), 1fr); background: none; border: 0; }
+  .nav.raised::before { content: ''; position: absolute; inset-block-start: 0; inset-inline-start: calc((var(--i, 0) + .5) * 100% / var(--n, 5));
+    width: 1600px; height: 130px; transform: translateX(-50%); background: var(--bar-bg); z-index: -1; pointer-events: none;
+    clip-path: path('M0 0 L750 0 C765 0 768 34 800 34 C832 34 835 0 850 0 L1600 0 L1600 130 L0 130 Z');
+    transition: inset-inline-start .4s cubic-bezier(.3, 1.2, .5, 1); }
+  [dir=rtl] .nav.raised::before { transform: translateX(50%); }
+  .nav.raised.idle::before { clip-path: path('M0 0 L1600 0 L1600 130 L0 130 Z'); transition: none; }   /* sub-pages: no active tab, flat bar */
+
+  .nav.raised a { color: rgba(204, 251, 241, .72);  position: relative; }
+  .nav.raised a.active { color: #fff; }
+  .nav.raised a.active .ico { position: absolute; inset-block-start: 0; inset-inline-start: 50%; margin-inline-start: -32px;
+    width: 64px; height: 64px; border-radius: 50%; background: #115e59; border: 3px solid #fff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .35); transform: translateY(-58%); }
+
+  .nav.raised a.active .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nav.raised a.jump .ico { animation: tab-pop .55s cubic-bezier(.3, .7, .4, 1) .12s backwards; }
+  
+  /* .nav.raised { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(var(--n, 5), 1fr); background: none; border: 0; }
   .nav.raised::before { content: ''; position: absolute; inset-block-start: 0; left: 50%; width: 800px; height: 130px; transform: translateX(-50%); background: var(--bar-bg); z-index: -1; pointer-events: none;
     clip-path: path('M0 0 L345 0 C365 0 368 34 400 34 C432 34 435 0 455 0 L800 0 L800 130 L0 130 Z'); }
   .nav.raised a { color: rgba(204, 251, 241, .72); }
-  .nav.raised a.active { color: #fff; }
+  .nav.raised a.active { color: #fff; } */
   .nav.raised .nav-gap { display: block; }
   .nav.raised a.nav-center { position: absolute; inset-inline: 0; margin-inline: auto; inset-block-start: 0; width: 64px; height: 64px; min-height: 0; padding: 0; transform: translateY(-58%);
     border-radius: 50%; background: #0d9488; color: rgba(255, 255, 255, .85); border: 3px solid rgba(204, 251, 241, .35); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
@@ -664,3 +683,26 @@ body.has-install .floating { inset-block-start: 68px; }
 .scan-table tr.merged td:first-child { box-shadow: inset 3px 0 0 var(--hl); }     /* rows that share one work cell on the form */
 .warn-chip.shared { background: color-mix(in srgb, var(--hl) 14%, transparent); color: var(--brand-dark); }
 .warn-chip[hidden] { display: none; }
+
+@keyframes tab-pop {
+  0%   { transform: translateY(calc(-58% + 29px)) scale(.5); opacity: 0; }
+  45%  { transform: translateY(calc(-58% - 21px)) scale(1.12); opacity: 1; }
+  72%  { transform: translateY(calc(-58% + 5px)) scale(.97); }
+  100% { transform: translateY(-58%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav.raised::before { transition: none; }
+  .nav.raised a.jump .ico { animation: none; }
+}
+
+.nav a {
+  -webkit-tap-highlight-color: transparent;   /* Android / iOS tap flash */
+  -webkit-touch-callout: none;
+  user-select: none;
+  outline: none;
+}
+.nav a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
