@@ -11,7 +11,7 @@ export function calculateMonthlyPay({ days, rates, moves = new Set() }) {
   const monthDates = Object.keys(days).filter((date) => !days[date]?.ctx).sort();
   const statusAt = (date) => days[date]?.status ?? 'E';
   const movedAt = (date) => moves.has(date);
-  let xDays = 0, yDays = 0, xhDays = 0, yhDays = 0, overtimeHours = 0, trips = 0;
+  let xDays = 0, yDays = 0, xhDays = 0, yhDays = 0, overtimeHours = 0, trips = 0, xOvertimeHours = 0, yOvertimeHours = 0;
 
   for (const date of monthDates) {
     const current = days[date] ?? {};
@@ -28,24 +28,34 @@ export function calculateMonthlyPay({ days, rates, moves = new Set() }) {
     });
 
     if (current.status === 'X') {
-      if (current.hol) xhDays++;
-      else xDays++;
-    }
-    if (current.status === 'Y') {
-      if (current.hol) yhDays++;
-      else yDays++;
+      if (current.hol) {
+        xhDays++;
+      } else {
+        xDays++;
+      }
+      xOvertimeHours += numeric(current.ot);
     }
     
-    overtimeHours += numeric(current.ot);
+    if (current.status === 'Y') {
+      if (current.hol) {
+        yhDays++;
+      } else {
+        yDays++;
+      }
+      yOvertimeHours += numeric(current.ot);
+    }
+    
     trips += Number(arrival) + Number(hasDeparture);
   }
-
+  
+  overtimeHours = xOvertimeHours + yOvertimeHours;
   const xPay = xDays * numeric(rates.xPayRate ?? rates.x_pay_rate);
   const yPay = yDays * numeric(rates.yPayRate ?? rates.y_pay_rate);
   const xhPay = xhDays * 2 * numeric(rates.xPayRate ?? rates.x_pay_rate);
   const yhPay = yhDays * 2 * numeric(rates.yPayRate ?? rates.y_pay_rate);
   const tripPay = trips * numeric(rates.tripPayRate ?? rates.trip_pay_rate);
-  const overtimePay = overtimeHours * numeric(rates.overtimeHourRate ?? rates.overtime_hour_rate);
+  const xOvertimePay = xOvertimeHours * numeric(rates.xOvertimeHourRate ?? rates.x_overtime_hour_rate);
+  const yOvertimePay = yOvertimeHours * numeric(rates.yOvertimeHourRate ?? rates.y_overtime_hour_rate);
 
   return {
     xDays,
@@ -53,20 +63,23 @@ export function calculateMonthlyPay({ days, rates, moves = new Set() }) {
     xhDays,
     yhDays,
     trips,
-    overtimeHours,
+    xOvertimeHours,
+    yOvertimeHours, 
     xRate: numeric(rates.xPayRate ?? rates.x_pay_rate),
     xhRate: numeric(rates.xPayRate ?? rates.x_pay_rate) * 2,
     yRate: numeric(rates.yPayRate ?? rates.y_pay_rate),
     yhRate: numeric(rates.yPayRate ?? rates.y_pay_rate) * 2,
     tripRate: numeric(rates.tripPayRate ?? rates.trip_pay_rate),
-    overtimeRate: numeric(rates.overtimeHourRate ?? rates.overtime_hour_rate),
+    xOvertimeRate: numeric(rates.xOvertimeHourRate ?? rates.x_overtime_hour_rate),
+    yOvertimeRate: numeric(rates.yOvertimeHourRate ?? rates.y_overtime_hour_rate),
     xPay,
     yPay,
     xhPay,
     yhPay,
     tripPay,
-    overtimePay,
-    total: xPay + yPay + xhPay + yhPay + tripPay + overtimePay,
+    xOvertimePay,
+    yOvertimePay,
+    total: xPay + yPay + xhPay + yhPay + tripPay + xOvertimePay + yOvertimePay,
   };
 }
 

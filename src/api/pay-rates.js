@@ -1,6 +1,6 @@
 import { supabase } from '../supabase.js';
 
-const PAY_RATE_COLS = 'level,department_id,position,x_pay_rate,y_pay_rate,overtime_hour_rate';
+const PAY_RATE_COLS = 'level,department_id,position,x_pay_rate,y_pay_rate,x_overtime_hour_rate,y_overtime_hour_rate';
 const TRIP_PAY_RATE_COLS = 'residence,rate';
 const normalizeResidence = (residence) => String(residence ?? '').trim().toLowerCase();
 
@@ -39,7 +39,8 @@ export async function createPayRate(rate) {
     p_position: rate.position,
     p_x_rate: rate.xPayRate,
     p_y_rate: rate.yPayRate,
-    p_overtime_rate: rate.overtimeHourRate,
+    p_x_overtime_rate: rate.xOvertimeHourRate,
+    p_y_overtime_rate: rate.yOvertimeHourRate,
   });
 }
 
@@ -50,7 +51,8 @@ export async function updatePayRate(rate) {
     p_position: rate.position,
     p_x_rate: rate.xPayRate,
     p_y_rate: rate.yPayRate,
-    p_overtime_rate: rate.overtimeHourRate,
+    p_x_overtime_rate: rate.xOvertimeHourRate,
+    p_y_overtime_rate: rate.yOvertimeHourRate,
   });
 }
 
