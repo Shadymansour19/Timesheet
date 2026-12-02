@@ -248,11 +248,15 @@ export function teamView() {
     h('h4', { class: 'kbd-title' }, t('kbd_title')), h('p', { class: 'muted' }, t('team_hint_keys'))), buttons: [{ label: t('close') }] });
 
   // Size the grid to the space left on screen so the pinned headcount row is always visible (never below the fold).
-  function fit() {
+    function fit() {
     if (!el.wrap?.isConnected) return;
     const top = el.wrap.getBoundingClientRect().top + window.scrollY;
-    const nav = document.querySelector('.shell > .nav'), cs = nav && getComputedStyle(nav);
-    const bar = cs && cs.position === 'fixed' && cs.display !== 'none' ? nav.offsetHeight : 0;    // phone tab bar
+    const nav = document.querySelector('.shell > .nav');
+    let bar = 0;
+    if (nav) {
+      const cs = getComputedStyle(nav), r = nav.getBoundingClientRect();
+      if (cs.position === 'fixed' && cs.display !== 'none' && r.top > window.innerHeight / 2) bar = r.height;   // only a bar fixed at the BOTTOM (phones); a side bar or top tabs take no height
+    }
     const below = (el.legend ? el.legend.offsetHeight + 24 : 40) + bar;
     el.wrap.style.maxHeight = `${Math.max(260, Math.floor(window.innerHeight - top - below))}px`;
   }
