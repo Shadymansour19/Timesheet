@@ -16,6 +16,7 @@ import { canUseDevicePasskeyLock, isDeviceLockEnabled, setDeviceLockEnabled } fr
 
 const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 let closeOnOutside;
+let navSuppress = false;   // after a tab click the sidebar stays collapsed until the pointer leaves it
 let prev = null;   // { idx, n } of the previous render: the notch slides and the button jumps only on a real tab change
 const withFlip = (svg) => { svg.classList.add('flip'); return svg; };   // direction arrows mirror in right-to-left
 
@@ -130,6 +131,11 @@ export function shell(content, { onLang }) {
   const nav = h('nav', { class: 'nav' + (items.length < 2 ? ' solo' : '') + (raised ? ' raised' : '') + (idx < 0 ? ' idle' : ''),
     style: `--n:${Math.max(items.length, 1)};--i:${changed ? prev.idx : Math.max(idx, 0)}`, 'aria-label': t('app_name') },
     ...items.map(link));
+  if (navSuppress) {
+    nav.classList.add('nohover');
+  }
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) navSuppress = true; });
+  nav.addEventListener('mouseleave', () => { navSuppress = false; nav.classList.remove('nohover'); });
   // start the notch at the old tab, then move it to the new one so the CSS transition can slide it
   if (changed) requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--i', idx)));
   if (idx >= 0) prev = { idx, n: items.length };
