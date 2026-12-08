@@ -4,7 +4,7 @@ import { state, signOut, signOutAll, switchTo, addAccount, removeAccount, listAc
 import { navFor } from '../router.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { eligible as notifyEligible, enabled as notifyOn, setEnabled as setNotify } from '../notify.js';
-import { icon, INFO, BELL, BUILDING, CHEVRON_UPDOWN, PLUS, KEY, LOGOUT, ARROW_LEFT, SUN, MOON, MONITOR, GLOBE } from './icons.js';
+import { icon, INFO, BELL, BUILDING, CHEVRON_UPDOWN, PLUS, KEY, LOGOUT, ARROW_LEFT, SUN, MOON, MONITOR, GLOBE, SHIELD } from './icons.js';
 import { getTheme, setTheme } from '../theme.js';
 import { field } from './form.js';
 import { choice } from './choice.js';
@@ -51,7 +51,7 @@ function deviceLockRow(det) {
     try { await setDeviceLockEnabled(!enabled); }
     catch { toast(t('passkey_setup_failed')); }
     setTimeout(() => { const fresh = accountMenu(); fresh.open = true; det.replaceWith(fresh); }, 0);
-  } }, h('span', {}, t('app_lock')), h('span', { class: 'lock-switch' + (enabled ? ' on' : ''), 'aria-hidden': 'true' }, h('span', {}, value)));
+  } }, icon(SHIELD, 18), h('span', { class: 'lock-menu-label' }, t('app_lock')), h('span', { class: 'lock-switch' + (enabled ? ' on' : ''), 'aria-hidden': 'true' }, h('span', {}, value)));
 }
 
 function accountMenu() {
