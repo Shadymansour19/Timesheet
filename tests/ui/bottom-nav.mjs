@@ -34,15 +34,15 @@ async function open(w, scheme, un) {
   if (un) { await p.fill('#username', un); await p.fill('#password', PW); await p.click('button[type=submit]'); await p.waitForSelector('.topbar'); }
   return p;
 }
-const bar = async (pg) => pg.locator('.shell > .nav').evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return { pos: c.position, display: c.display, top: r.top, bottom: r.bottom, h: r.height, w: r.width, vh: window.innerHeight }; });
+const bar = async (pg) => pg.locator('.shell .nav').evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return { pos: c.position, display: c.display, top: r.top, bottom: r.bottom, h: r.height, w: r.width, vh: window.innerHeight }; });
 
 const ph = await open(390, 'light', 'bnadm');
 let nb = await bar(ph);
 ok('phone: the tabs are a bar FIXED to the bottom of the screen', nb.pos === 'fixed' && Math.abs(nb.bottom - nb.vh) < 1.5 && nb.w >= 388, JSON.stringify(nb));
-const links = ph.locator('.shell > .nav a');
-ok('admin has 4 tabs, each with an icon AND a label', (await links.count()) === 4 && (await ph.locator('.shell > .nav a svg').count()) === 4 && (await links.allTextContents()).map((s) => s.trim()).join('|') === 'Department|Overtime|Users|My calendar');
+const links = ph.locator('.shell .nav a');
+ok('admin has 4 tabs, each with an icon AND a label', (await links.count()) === 4 && (await ph.locator('.shell .nav a svg').count()) === 4 && (await links.allTextContents()).map((s) => s.trim()).join('|') === 'Department|Overtime|Users|My calendar');
 const boxes = await links.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
-ok('four tabs: a flat bar, no raised button', (await ph.locator('.nav.raised, .nav a.nav-center').count()) === 0 && (await ph.locator('.shell > .nav').evaluate((e) => getComputedStyle(e).position)) === 'fixed');
+ok('four tabs: a flat bar, no raised button', (await ph.locator('.nav.raised, .nav a.nav-center').count()) === 0 && (await ph.locator('.shell .nav').evaluate((e) => getComputedStyle(e).position)) === 'fixed');
 ok('tabs share the width evenly', Math.max(...boxes) - Math.min(...boxes) <= 2, JSON.stringify(boxes));
 ok('the active tab icon has NO highlight background (colour of icon and text only)', (await ph.locator('.nav a.active .ico').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgba(0, 0, 0, 0)');
 ok('tap targets are at least 44px tall', (await links.evaluateAll((els) => els.every((e) => e.getBoundingClientRect().height >= 44))));
@@ -53,14 +53,14 @@ const ft = await ph.locator('tfoot th').boundingBox();
 ok('the pinned headcount row is visible above the bar', ft && ft.y + ft.height <= nb.top + 1);
 await ph.screenshot({ path: S + '/bn-team.png' });
 for (const [label, hash, sel] of [['Overtime', '#/overtime', '.ot-day'], ['Users', '#/users', '.person'], ['My calendar', '#/calendar', '.day'], ['Department', '#/team', '.tgrid']]) {
-  await ph.locator(`.shell > .nav a:has(.lbl:text-is("${label}"))`).click(); await ph.waitForSelector(sel);
+  await ph.locator(`.shell .nav a:has(.lbl:text-is("${label}"))`).click(); await ph.waitForSelector(sel);
   ok(`tap "${label}" opens it and marks it active`, ph.url().endsWith(hash) && (await ph.locator('.nav a.active .lbl').textContent()) === label);
 }
-await ph.locator('.shell > .nav a:has(.lbl:text-is("Users"))').click(); await ph.waitForSelector('.person'); await ph.waitForSelector('#onboarding'); await ph.waitForTimeout(500);   // the first-run checklist loads after the list
+await ph.locator('.shell .nav a:has(.lbl:text-is("Users"))').click(); await ph.waitForSelector('.person'); await ph.waitForSelector('#onboarding'); await ph.waitForTimeout(500);   // the first-run checklist loads after the list
 await ph.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await ph.waitForTimeout(300);
 const lastCard = await ph.locator('.person').last().boundingBox(); nb = await bar(ph);
 ok('Users page scrolled to the end: the last card is fully above the bar', lastCard.y + lastCard.height <= nb.top + 1, JSON.stringify({ lastCard, top: nb.top }));
-await ph.locator('.shell > .nav a:has(.lbl:text-is("Department"))').click(); await ph.waitForSelector('.tgrid');
+await ph.locator('.shell .nav a:has(.lbl:text-is("Department"))').click(); await ph.waitForSelector('.tgrid');
 // toast above the bar: bulk fill with nothing to change
 await ph.click('button:text-is("Bulk fill")'); await ph.waitForSelector('dialog[open]');
 const today = sql("select to_char(current_date,'YYYY-MM-DD')");
@@ -78,10 +78,10 @@ await ph.click('.acct > summary'); await ph.click('.menu a.menu-item'); await ph
 const back = await ph.locator('.back-link').boundingBox(); nb = await bar(ph);
 ok('change-password page: Back link visible; the form ends above the bar after scrolling', back.y + back.height < nb.top && await (async () => { await ph.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); const f = await ph.locator('form button.primary').boundingBox(); return f.y + f.height <= nb.top + 1; })());
 await ph.click('.back-link'); await ph.waitForSelector('.tgrid'); await ph.click('.acct > summary'); await ph.locator('.theme-seg [data-theme-opt="dark"]').click(); await ph.click('.acct > summary');
-ok('dark theme: the bar uses the dark card colour', (await ph.locator('.shell > .nav').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(26, 35, 44)');
+ok('dark theme: the bar uses the dark card colour', (await ph.locator('.shell .nav').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(26, 35, 44)');
 await ph.screenshot({ path: S + '/bn-dark.png' });
-await ph.click('text=العربية'); await ph.waitForSelector('.tgrid');
-const ab = await ph.locator('.shell > .nav a').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+await ph.click('.lang-btn'); await ph.waitForSelector('.tgrid');
+const ab = await ph.locator('.shell .nav a').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
 ok('Arabic: the bar is mirrored (first tab on the right)', ab[0] > ab[1] && ab[1] > ab[2] && ab[2] > ab[3], JSON.stringify(ab));
 ok('Arabic: no label is cut off', await ph.locator('.nav .lbl').evaluateAll((els) => els.every((e) => e.scrollWidth <= e.clientWidth + 1)));
 await ph.screenshot({ path: S + '/bn-ar.png' });
@@ -96,13 +96,19 @@ for (const un of ['bnu']) {
 }
 { const r = await open(390, 'light', 'bnsa'); await r.waitForTimeout(500);
   ok('phone, super admin (Departments + the admin tabs): the bottom bar shows 5 tabs (Super users is the fifth)', (await bar(r)).display !== 'none' && (await r.locator('.nav a').count()) === 5);
-  ok('five tabs: the raised round button is the landing tab (Departments), centred, with the dark notched bar', await r.locator('.nav.raised a.nav-center').evaluate((e) => { const b = e.getBoundingClientRect(), v = window.innerWidth; return Math.abs(b.left + b.width / 2 - v / 2) < 2 && b.width >= 60 && /Departments/.test(e.textContent); }) && (await r.locator('.shell > .nav').evaluate((e) => getComputedStyle(e, '::before').backgroundColor)) === 'rgb(11, 63, 58)');
+  ok('five tabs: the raised round button is the landing tab (Departments), centred, with the dark notched bar', await r.locator('.nav.raised a.nav-center').evaluate((e) => { const b = e.getBoundingClientRect(), v = window.innerWidth; return Math.abs(b.left + b.width / 2 - v / 2) < 2 && b.width >= 60 && /Departments/.test(e.textContent); }) && (await r.locator('.shell .nav').evaluate((e) => getComputedStyle(e, '::before').backgroundColor)) === 'rgb(11, 63, 58)');
   ok('five tabs: the raised button shows it is selected (white ring)', (await r.locator('.nav a.nav-center').evaluate((e) => getComputedStyle(e).borderTopColor)) === 'rgb(255, 255, 255)');
   const rb = await r.locator('.nav a:not(.nav-center)').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
   ok('five tabs: the other four share the width evenly', Math.max(...rb) - Math.min(...rb) <= 2, JSON.stringify(rb)); await r.close(); }
 const dk = await open(1280, 'light', 'bnadm'); await dk.waitForSelector('.tgrid');
 const dn = await bar(dk);
-ok('desktop: tabs stay at the top (not fixed), icons hidden, labels only', dn.pos !== 'fixed' && dn.top < 200 && !(await dk.locator('.nav .ico').first().isVisible()) && (await dk.locator('.shell > .nav a').allTextContents()).map((s) => s.trim()).join('|') === 'Department|Overtime|Users|My calendar');
+ok('desktop: sidebar starts collapsed and expands with the footer controls', dn.pos === 'static' && (await dk.locator('.sidebar').evaluate((e) => Math.round(e.getBoundingClientRect().width))) === 64 && (await dk.locator('.sidebar .nav .ico').first().isVisible()));
+await dk.locator('.sidebar .lang-btn').hover(); await dk.waitForTimeout(650);
+ok('desktop: nav and footer share the expanded sidebar width, with full switch label and account name',
+  (await dk.locator('.sidebar').evaluate((e) => Math.round(e.getBoundingClientRect().width))) === 248 &&
+  await dk.locator('.lang-btn .lbl').evaluate((e) => getComputedStyle(e).opacity === '1' && e.textContent.trim() === 'Switch to Arabic') &&
+  await dk.locator('.acct > summary strong').evaluate((e) => getComputedStyle(e.parentElement).display !== 'none' && e.textContent.trim() === 'BN Admin') &&
+  await dk.locator('.acct > summary .caret').isVisible());
 await dk.screenshot({ path: S + '/bn-desktop.png' });
 ok('desktop: no page errors ' + JSON.stringify(dk.errs), dk.errs.length === 0);
 

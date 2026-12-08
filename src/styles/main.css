@@ -36,6 +36,12 @@ input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid va
 .shell { max-width: none; margin: 0 auto; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
 .actions { display: flex; gap: 8px; }
+.sidebar { display: contents; }
+.sidebar-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.sidebar-footer .acct { order: 1; }
+.sidebar-footer .lang-btn { order: 2; }
+.sidebar-link { display: inline-flex; align-items: center; gap: 8px; }
+.sidebar-link .ico { display: grid; place-items: center; flex: none; }
 .nav { display: flex; gap: 4px; overflow-x: auto; border-block-end: 1px solid var(--line); }
 .nav a { padding: 10px 14px; text-decoration: none; color: var(--muted); border-block-end: 3px solid transparent; white-space: nowrap; }
 .nav a.active { color: var(--brand); border-block-end-color: var(--brand); font-weight: 600; }
@@ -192,7 +198,7 @@ input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid va
 .acct-text { display: grid; line-height: 1.25; text-align: start; min-width: 0; }
 .acct-text strong, .acct-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--s-y-bg); color: var(--s-y-fg); font-weight: 700; font-size: .8rem; flex: none; }
-.avatar.big { background: var(--brand); color: #fff; }
+.avatar.big { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; }
 .caret { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--bg); color: var(--muted); flex: none; transition: background .15s, color .15s; }
 .acct > summary:hover .caret, .acct[open] .caret { background: var(--brand); color: #fff; }
 .caret svg { transition: transform .2s ease; }
@@ -710,17 +716,20 @@ body.has-install .floating { inset-block-start: 68px; }
 
 /* ---- desktop: icon sidebar, expands with titles after a short hover delay ---- */
 @media (min-width: 641px) {
-  :root { --side-w: 64px; --side-open: 224px; }
+  :root { --side-w: 64px; --side-open: 248px; }
 
-  .nav { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 40; width: var(--side-w);
-    flex-direction: column; gap: 6px; overflow: hidden; padding: 16px 10px; background: var(--bar-bg);
-    border: 0; border-start-end-radius: 14px; border-end-end-radius: 14px; box-shadow: 0 0 0 rgba(0, 0, 0, 0);
-    transition: width .3s ease, box-shadow .3s ease; }               /* collapsing: immediate */
+  .sidebar { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 40; display: flex; flex-direction: column; gap: 6px;
+    width: var(--side-w); overflow: visible; padding: 16px 10px; background: var(--bar-bg);
+    border-start-end-radius: 14px; border-end-end-radius: 14px; box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+    transition: width .3s ease, box-shadow .3s ease; }
+  .nav { position: static; flex: 1; min-height: 0; width: 100%; flex-direction: column; gap: 6px; overflow: hidden; padding: 0;
+    background: transparent; border: 0; }
   .nav.solo { display: none; }                                       /* one tab only: no sidebar */
+  .sidebar:has(.nav.solo) { position: static; display: contents; }
   #app:has(.nav:not(.solo)) { padding-inline-start: calc(var(--side-w) + 16px); }
 
   /* expand after a short hover delay (or when a tab is reached by keyboard) */
-  .nav:hover:not(.nohover), .nav:has(a:focus-visible) { width: var(--side-open); transition-delay: .2s;
+  .sidebar:hover:not(:has(.nohover)), .sidebar:has(a:focus-visible), .sidebar:has(.sidebar-footer :focus-visible) { width: var(--side-open); transition-delay: .2s;
     box-shadow: 8px 0 28px rgba(0, 0, 0, .3); }
   
   .nav a { display: flex; flex-direction: row; align-items: center; gap: 2px; height: 48px; padding: 0;
@@ -731,7 +740,49 @@ body.has-install .floating { inset-block-start: 68px; }
 
   .nav .ico { display: grid; place-items: center; flex: none; width: 44px; height: 48px; }
   .nav .lbl { opacity: 0; padding-inline-end: 12px; transition: opacity .12s ease; }
-  .nav:hover:not(.nohover) .lbl, .nav:has(a:focus-visible) .lbl { opacity: 1; transition: opacity .2s ease .3s; }
+  .sidebar:hover:not(:has(.nohover)) .nav .lbl, .sidebar:has(a:focus-visible) .nav .lbl { opacity: 1; transition: opacity .2s ease .3s; }
+  .nav { transition: none; }
+
+  .sidebar-footer { display: grid; flex: none; gap: 6px; width: 100%; }
+  .sidebar-footer .lang-btn { order: 1; }
+  .sidebar-footer .acct { order: 2; }
+  .sidebar-link { position: relative; appearance: none; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent;
+    justify-content: flex-start; gap: 0; color: rgba(204, 251, 241, .78); font: inherit; text-align: start; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s, width .3s ease; }
+  .sidebar-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+  .sidebar-link .ico { position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; flex: none; width: 44px; height: 48px; }
+  .sidebar-link .lbl { display: none; flex: 1; min-width: 0; margin-inline-start: 44px; opacity: 0; padding-inline-end: 12px; overflow: hidden; text-overflow: ellipsis; transition: opacity .12s ease; }
+  .sidebar:hover:not(:has(.nohover)) .sidebar-link, .sidebar:has(a:focus-visible) .sidebar-link, .sidebar:has(.sidebar-footer :focus-visible) .sidebar-link { width: 100%; transition-delay: .2s; }
+  .sidebar:hover:not(:has(.nohover)) .nav .lbl, .sidebar:has(a:focus-visible) .nav .lbl,
+  .sidebar:hover:not(:has(.nohover)) .sidebar-link .lbl, .sidebar:has(a:focus-visible) .sidebar-link .lbl,
+  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-link .lbl { display: block; opacity: 1; transition: opacity .2s ease .3s; }
+
+  .sidebar-footer .acct { width: 100%; }
+  .sidebar-footer .acct > summary { position: relative; width: 44px; justify-content: center; gap: 6px; overflow: hidden; padding-inline: 0; border-color: transparent; background: transparent; transition: width .3s ease, border-color .15s, box-shadow .15s, background .15s; }
+  .sidebar-footer .acct > summary .avatar { position: absolute; inset-inline-start: 5px; inset-block-start: 50%; transform: translateY(-50%); }
+  .sidebar-footer .acct > summary .acct-text { position: absolute; inset-inline-start: 50px; inset-inline-end: 34px; inset-block: 0; align-content: center; opacity: 0; transition: opacity .12s ease; }
+  .sidebar-footer .acct > summary .caret { position: absolute; inset-inline-end: 0; inset-block-start: 50%; display: grid; opacity: 0; transform: translateY(-50%); transition: opacity .12s ease; }
+  .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary,
+  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary { width: 100%; transition-delay: .2s; }
+  .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary .acct-text, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary .acct-text,
+  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary .acct-text,
+  .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary .caret, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary .caret,
+  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary .caret { opacity: 1; transition-delay: .5s; }
+  .sidebar-footer .menu { inset-block-start: auto; inset-block-end: calc(100% + 4px); transform-origin: bottom; }
+
+  .sidebar:has(.nav.solo) .sidebar-footer { display: flex; width: auto; gap: 12px; }
+  .sidebar:has(.nav.solo) .sidebar-link { width: auto; height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
+  .sidebar:has(.nav.solo) .sidebar-link:hover { background: var(--bg); color: var(--text); }
+  .sidebar:has(.nav.solo) .sidebar-link { position: static; justify-content: center; gap: 8px; }
+  .sidebar:has(.nav.solo) .sidebar-link .ico { position: static; width: 20px; height: 20px; }
+  .sidebar:has(.nav.solo) .sidebar-link .lbl { display: block; flex: initial; min-width: initial; margin-inline-start: 0; opacity: 1; padding-inline-end: 0; }
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary { width: auto; padding-block: 5px; padding-inline: 6px 8px; border-color: var(--line); background: var(--card); }
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .avatar,
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .acct-text,
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .caret { display: grid; opacity: 1; }
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .avatar { position: static; transform: none; }
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .acct-text { position: static; inset: auto; align-content: normal; }
+  .sidebar:has(.nav.solo) .sidebar-footer .acct > summary .caret { position: static; transform: none; }
+  .sidebar:has(.nav.solo) .sidebar-footer .menu { inset-block-start: calc(100% + 4px); inset-block-end: auto; transform-origin: top; }
 
   .nav a { -webkit-tap-highlight-color: transparent; outline: none; user-select: none; }
   .nav a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }

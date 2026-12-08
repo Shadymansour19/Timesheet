@@ -143,7 +143,7 @@ await p.reload(); await p.waitForSelector('#username');
 ok('after reload still on the login screen', true);
 
 // Arabic menu
-await login('swadm'); await p.click('text=العربية'); await openMenu(); await p.waitForTimeout(300);
+await login('swadm'); await p.click('.lang-btn'); await openMenu(); await p.waitForTimeout(300);
 ok('Arabic menu text and RTL', (await p.locator('.menu > .menu-title').textContent()).includes('الحسابات') && (await p.getAttribute('html', 'dir')) === 'rtl');
 await p.screenshot({ path: S + '/menu-ar.png' });
 ok('no page errors ' + JSON.stringify(errs), errs.length === 0);

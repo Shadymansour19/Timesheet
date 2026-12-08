@@ -153,7 +153,7 @@ await p.screenshot({ path: S + '/kb-info.png' }); await p.locator('dialog[open] 
 await cell(p, 1).focus(); await key(p, 'ArrowRight'); await p.screenshot({ path: S + '/kb-focus.png' });
 
 // ---- Arabic / right-to-left: arrows follow what you SEE
-await p.click('text=العربية'); await p.waitForSelector('.tgrid tbody tr');
+await p.click('.lang-btn'); await p.waitForSelector('.tgrid tbody tr');
 await cell(p, 0).focus();
 const order = await p.locator('tr[data-u="' + uid(0) + '"] td.c').evaluateAll((els) => els.slice(0, 2).map((e) => Math.round(e.getBoundingClientRect().left)));
 ok('Arabic: the first day is to the RIGHT of the second (days run right-to-left)', order[0] > order[1], JSON.stringify(order));

@@ -120,7 +120,7 @@ ok('the form is empty again after coming back', (await p.inputValue('#cur')) ===
 
 // ---- Arabic
 await p.goto('http://localhost:4173/#/overtime'); await p.waitForSelector('.ot-day');
-await p.click('text=العربية'); await p.waitForSelector('.ot-day');
+await p.click('.lang-btn'); await p.waitForSelector('.ot-day');
 ok('Arabic tab label "الإضافي"', (await p.locator('.nav a').nth(1).textContent()).trim() === 'الإضافي');
 await cell(p, 4).click({ modifiers: ['Shift'] }); await p.waitForSelector('dialog[open]');
 ok('Arabic dialog: placeholder + totals text', (await p.locator('dialog[open] .ot-search').getAttribute('placeholder')) === 'بحث بالاسم أو الرمز' && (await p.locator('dialog[open] .ot-total').textContent()).includes('الإجمالي'));

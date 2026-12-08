@@ -29,6 +29,8 @@ export default {
   app_lock: 'قفل التطبيق',
   passkey_setup_failed: 'تعذّر تغيير قفل التطبيق. تحقق من دعم مفاتيح المرور وحاول مرة أخرى.',
   language: 'English',
+  switch_to_english: 'التبديل إلى الإنجليزية',
+  switch_to_arabic: 'التبديل إلى العربية',
   back: 'رجوع',
   role_user: 'مستخدم',
   role_admin: 'مسؤول القسم',

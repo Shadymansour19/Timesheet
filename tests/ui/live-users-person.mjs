@@ -201,7 +201,7 @@ ok('tapping an employee name in the grid (Edit mode) opens their timesheet', A.u
 await A.click('.back-link'); await A.waitForSelector('.tgrid');
 ok('Back returns to the grid', A.url().endsWith('#/team'));
 // Arabic
-await A.goto('http://localhost:4173/#/person/' + uid(2)); await A.waitForSelector('.person-head'); await A.click('text=العربية'); await A.waitForSelector('.cal-mode');
+await A.goto('http://localhost:4173/#/person/' + uid(2)); await A.waitForSelector('.person-head'); await A.click('.lang-btn'); await A.waitForSelector('.cal-mode');
 ok('Arabic: person page mode labels and hint', (await A.locator('.cal-mode').textContent()).includes('النقر') && (await (async () => { await A.click('.cal-tools button[aria-label="مساعدة"]'); await A.waitForSelector('dialog[open]'); const tx = await A.textContent('dialog[open]'); await A.keyboard.press('Escape'); return tx; })()).includes('اضغط على يوم'));
 await A.screenshot({ path: S + '/lv-person-ar.png' });
 await A.click('text=English'); await A.waitForSelector('.cal-mode'); await A.screenshot({ path: S + '/lv-person.png' });

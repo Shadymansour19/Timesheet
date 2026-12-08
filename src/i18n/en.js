@@ -29,6 +29,8 @@ export default {
   app_lock: 'App lock',
   passkey_setup_failed: 'Could not change the app lock. Check passkey support and try again.',
   language: 'العربية',
+  switch_to_english: 'Switch to English',
+  switch_to_arabic: 'Switch to Arabic',
   back: 'Back',
   role_user: 'User',
   role_admin: 'Department admin',

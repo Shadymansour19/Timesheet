@@ -78,7 +78,7 @@ ok('per device: the login screen is dark after signing out (dark was chosen)', (
 await p.screenshot({ path: S + '/th-login-dark.png' });
 // Arabic labels
 await p.fill('#username', 'thadm'); await p.fill('#password', PW); await p.click('button[type=submit]'); await p.waitForSelector('.topbar');
-await p.click('text=العربية'); await menu(p);
+await p.click('.lang-btn'); await menu(p);
 ok('Arabic: Theme row labels (المظهر / فاتح / داكن / الجهاز) and Dark pressed', (await p.locator('.menu-theme .menu-title').textContent()) === 'المظهر' && (await p.locator('.theme-seg button').allTextContents()).join('|') === 'فاتح|داكن|الجهاز' && (await themeBtn(p, 'dark').getAttribute('aria-pressed')) === 'true');
 await p.screenshot({ path: S + '/th-menu-ar-dark.png' });
 await p.click('text=English');

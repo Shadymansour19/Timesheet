@@ -67,7 +67,7 @@ async function login(un) {
   }
   await c.close(); }
 // the plain user's help dialog in Arabic: short, simple sentences
-{ const p = await login('mgu1'); await p.waitForSelector('.day'); await p.click('button:text-is("العربية")'); await p.waitForSelector('.day');
+{ const p = await login('mgu1'); await p.waitForSelector('.day'); await p.click('.lang-btn'); await p.waitForSelector('.day');
   await p.click('button[aria-label="مساعدة"]'); await p.waitForSelector('dialog[open]');
   const txt = await p.locator('dialog[open]').innerText();
   ok('Arabic help for users: simple wording', txt.includes('اضغط على اليوم لتغيير حالته بالترتيب E ثم X ثم Y وهكذا') && txt.includes('الدائرة الصغيرة') && !txt.includes('الكهرماني'), txt.slice(0, 120));

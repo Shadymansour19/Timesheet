@@ -166,7 +166,7 @@ const other = await doExport(p, { monthValue: '2030-02' });
 ok('another month (Feb 2030, 28 days): 28 day sheets, the employees, Review; file named for that month', other.wb.worksheets.length === 28 + emps.length + 3 && other.name === 'timesheet_XO_Alpha_2030-02.xlsx' && other.wb.worksheets[27].name === '28');
 
 // ---- F. Arabic UI, English workbook
-await p.click('text=العربية'); await p.waitForSelector('.tgrid tbody tr');
+await p.click('.lang-btn'); await p.waitForSelector('.tgrid tbody tr');
 await p.click('#team-export'); await p.waitForSelector('dialog[open]');
 ok('Arabic UI: the export dialog is in Arabic', (await dlg(p).textContent()).includes('التقرير الشهري الرسمي') && (await dlg(p).locator('input[type=radio]').count()) === 3);
 await p.screenshot({ path: S + '/xo-dialog-ar.png' });

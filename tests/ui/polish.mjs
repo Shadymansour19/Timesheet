@@ -40,7 +40,7 @@ ok('click shows it (type=text, value kept, label says Hide)', (await p.getAttrib
 await p.click('.pw-toggle');
 ok('click again hides it', (await p.getAttribute('#password', 'type')) === 'password');
 await p.screenshot({ path: S + '/pw-login.png' });
-await p.click('text=العربية');
+await p.click('.lang-btn');
 ok('Arabic label on the toggle', (await p.getAttribute('.pw-toggle', 'aria-label')) === 'إظهار كلمة المرور');
 const ib = await box('#password'), tb = await box('.pw-toggle');
 ok('RTL: eye button sits at the left (inline-end) edge inside the field', tb.x < ib.x + 60 && tb.x + tb.width <= ib.x + ib.width);
@@ -52,7 +52,7 @@ const monthEn = (await p.textContent('.cal-head h2')).trim();
 const PREV = '.cal-head button >> nth=0', NEXT = '.cal-head button >> nth=1';   // language-independent
 const order = async () => ({ prev: await p.locator(PREV).boundingBox(), next: await p.locator(NEXT).boundingBox(), glyphs: (await p.locator('.cal-head button').nth(0).locator('path').getAttribute('d')) + '|' + (await p.locator('.cal-head button').nth(1).locator('path').getAttribute('d')) });
 let o = await order(); ok('English: previous is left of next, arrows drawn as left/right chevrons', o.prev.x < o.next.x && o.glyphs === 'M15 6l-6 6 6 6|M9 6l6 6-6 6');
-await p.click('text=العربية'); await p.waitForSelector('.day');
+await p.click('.lang-btn'); await p.waitForSelector('.day');
 ok('Arabic nav label is "جدولي"', (await p.locator('.nav a').first().textContent()).trim() === 'جدولي');
 await p.click('.cal-tools button[aria-label="مساعدة"]'); await p.waitForSelector('dialog[open]'); const legend = await p.textContent('dialog[open]'); await p.keyboard.press('Escape');
 ok('Arabic legend says وردية, not تشغيل', legend.includes('وردية') && !legend.includes('تشغيل'));
@@ -125,7 +125,7 @@ await p.locator('dialog[open] button:text-is("Cancel")').click();
 // ---- admin grid arrows in Arabic
 await p.click('.acct > summary'); await p.click('.menu-item:text("Add account")'); await p.waitForSelector('dialog[open]');
 await p.locator('dialog[open]').getByLabel('Username').fill('pladm'); await p.locator('dialog[open]').getByLabel('Password', { exact: true }).fill(PW); await p.locator('dialog[open] button.primary').click();
-await p.waitForSelector('.tgrid'); await p.click('text=العربية'); await p.waitForSelector('.tgrid');
+await p.waitForSelector('.tgrid'); await p.click('.lang-btn'); await p.waitForSelector('.tgrid');
 o = await order(); ok('Arabic department grid: same reverted arrow layout', o.prev.x < o.next.x && o.glyphs === 'M15 6l-6 6 6 6|M9 6l6 6-6 6');
 ok('Arabic grid tab says "القسم"', (await p.locator('.nav a').first().textContent()).trim() === 'القسم');
 await p.screenshot({ path: S + '/team-ar2.png' });
@@ -144,7 +144,7 @@ await p.click('.acct > summary'); await p.click('.menu a.menu-item'); await p.wa
 ok('super_admin: Change password via the menu, Back goes to Departments', (await p.locator('.back-link').count()) === 1);
 await p.click('.back-link'); await p.waitForSelector('.depts');
 // Arabic: back arrow mirrors, menu text is Arabic
-await p.click('text=العربية'); await p.click('.acct > summary'); await p.waitForTimeout(300);
+await p.click('.lang-btn'); await p.click('.acct > summary'); await p.waitForTimeout(300);
 ok('Arabic: menu item "تغيير كلمة المرور"', (await p.locator('.menu a.menu-item').textContent()).trim() === 'تغيير كلمة المرور');
 await p.screenshot({ path: S + '/menu-pw-ar.png' });
 await p.click('.menu a.menu-item'); await p.waitForSelector('#cur');

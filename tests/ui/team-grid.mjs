@@ -296,7 +296,7 @@ const [dl2] = await Promise.all([p.waitForEvent('download'), (async () => { awai
 ok('export for a chosen month (2030-02) names the file accordingly', dl2.suggestedFilename() === 'timesheet_TG_Operations_2030-02.xlsx', dl2.suggestedFilename());
 
 // ---- Arabic
-await p.click('text=العربية'); await p.waitForSelector('.tgrid');
+await p.click('.lang-btn'); await p.waitForSelector('.tgrid');
 ok('Arabic: view toggle, headcount label and search placeholder', (await p.locator('.team-row > .seg').first().textContent()).includes('أسبوع') && (await p.locator('tfoot th').textContent()).includes('العدد') && (await p.getAttribute('.team-search', 'placeholder')) === 'بحث عن موظف');
 ok('Arabic: no hint line under the grid', (await p.locator('.hint-line').count()) === 0);
 await p.screenshot({ path: S + '/tg-phone-ar.png' });

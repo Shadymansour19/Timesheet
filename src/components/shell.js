@@ -4,7 +4,7 @@ import { state, signOut, signOutAll, switchTo, addAccount, removeAccount, listAc
 import { navFor } from '../router.js';
 import { openDialog, confirmDialog } from './dialog.js';
 import { eligible as notifyEligible, enabled as notifyOn, setEnabled as setNotify } from '../notify.js';
-import { icon, INFO, BELL, BUILDING, CHEVRON_UPDOWN, PLUS, KEY, LOGOUT, ARROW_LEFT, SUN, MOON, MONITOR } from './icons.js';
+import { icon, INFO, BELL, BUILDING, CHEVRON_UPDOWN, PLUS, KEY, LOGOUT, ARROW_LEFT, SUN, MOON, MONITOR, GLOBE } from './icons.js';
 import { getTheme, setTheme } from '../theme.js';
 import { field } from './form.js';
 import { choice } from './choice.js';
@@ -84,7 +84,7 @@ function accountMenu() {
   det.append(
     h('summary', { class: 'who', 'aria-label': t('account_menu') },
       h('span', { class: 'avatar big' }, initials(personName(p))),
-      h('span', { class: 'acct-text' }, h('strong', {}, personName(p)), h('span', { class: 'muted' }, t('role_' + p.role))),
+      h('span', { class: 'acct-text' }, h('strong', {}, personName(p))),
       h('span', { class: 'caret', 'aria-hidden': 'true' }, icon(CHEVRON_UPDOWN, 18))),
     h('div', { class: 'menu' },
       h('p', { class: 'menu-title muted' }, t('accounts_here')),
@@ -105,9 +105,16 @@ function accountMenu() {
       h('hr'), credit({ compact: true })));
 
   if (closeOnOutside) document.removeEventListener('click', closeOnOutside);
-  closeOnOutside = (e) => { if (!det.contains(e.target)) det.open = false; };
+  closeOnOutside = (e) => document.querySelectorAll('.acct[open]').forEach((menu) => { if (!menu.contains(e.target)) menu.open = false; });
   document.addEventListener('click', closeOnOutside);
   return det;
+}
+
+function languageButton(onLang) {
+  const target = otherLang();
+  const label = t(target === 'en' ? 'switch_to_english' : 'switch_to_arabic');
+  return h('button', { class: 'btn small sidebar-link lang-btn', title: label, 'aria-label': label, onclick: () => { setLang(target); onLang(); } },
+    h('span', { class: 'ico' }, icon(GLOBE, 22)), h('span', { class: 'lbl' }, label));
 }
 
 // Super admin only: which department the admin tabs act for
@@ -131,11 +138,18 @@ export function shell(content, { onLang }) {
   const nav = h('nav', { class: 'nav' + (items.length < 2 ? ' solo' : '') + (raised ? ' raised' : '') + (idx < 0 ? ' idle' : ''),
     style: `--n:${Math.max(items.length, 1)};--i:${changed ? prev.idx : Math.max(idx, 0)}`, 'aria-label': t('app_name') },
     ...items.map(link));
+  const sidebar = h('aside', { class: 'sidebar' }, nav,
+    h('div', { class: 'sidebar-footer' }, languageButton(onLang), accountMenu()));
   if (navSuppress) {
     nav.classList.add('nohover');
   }
   nav.addEventListener('click', (e) => { if (e.target.closest('a')) navSuppress = true; });
-  nav.addEventListener('mouseleave', () => { navSuppress = false; nav.classList.remove('nohover'); });
+  nav.addEventListener('mouseleave', (e) => {
+    if (window.matchMedia('(min-width: 641px)').matches && sidebar.contains(e.relatedTarget)) return;
+    navSuppress = false;
+    nav.classList.remove('nohover');
+  });
+  sidebar.addEventListener('mouseleave', () => { navSuppress = false; nav.classList.remove('nohover'); });
   // start the notch at the old tab, then move it to the new one so the CSS transition can slide it
   if (changed) requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--i', idx)));
   if (idx >= 0) prev = { idx, n: items.length };
@@ -149,12 +163,11 @@ export function shell(content, { onLang }) {
       withFlip(icon(ARROW_LEFT, 18)), t('back'))
     : null;
 
+  const canSwitchDepartment = acting.active && ['super_admin', 'super_manager'].includes(state.profile.role);
+
   return h('div', { class: 'shell' },
     h('header', { class: 'topbar' },
-      accountMenu(),
-      h('div', { class: 'actions' },
-        acting.active && ['super_admin', 'super_manager'].includes(state.profile.role) ? departmentSwitcher(onLang) : null,
-        h('button', { class: 'btn small lang-btn', onclick: () => { setLang(otherLang()); onLang(); } }, t('language')))),
-    nav,
+      sidebar,
+      h('div', { class: 'actions' }, canSwitchDepartment ? departmentSwitcher(onLang) : null)),
     h('main', { class: 'content' }, back, content, credit()));       // the Developed by line closes every working screen (never part of an export)
 }
