@@ -743,7 +743,8 @@ body.has-install .floating { inset-block-start: 68px; }
   .sidebar:hover:not(:has(.nohover)) .nav .lbl, .sidebar:has(a:focus-visible) .nav .lbl { opacity: 1; transition: opacity .2s ease .3s; }
   .nav { transition: none; }
 
-  .sidebar-footer { display: grid; flex: none; gap: 6px; width: 100%; }
+  .sidebar-footer { display: grid; grid-template-columns: minmax(0, 1fr); flex: none; gap: 6px; width: 100%; min-width: 0; }
+  .sidebar-footer > * { min-width: 0; }
   .sidebar-footer .lang-btn { order: 1; }
   .sidebar-footer .acct { order: 2; }
   .sidebar-link { position: relative; appearance: none; width: 44px; height: 48px; padding: 0; border: 0; border-radius: 12px; background: transparent;
@@ -751,7 +752,7 @@ body.has-install .floating { inset-block-start: 68px; }
   .sidebar-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
   .sidebar-link .ico { position: absolute; inset-inline-start: 0; inset-block-start: 0; display: grid; place-items: center; flex: none; width: 44px; height: 48px; }
   .sidebar-link .lbl { display: none; flex: 1; min-width: 0; margin-inline-start: 44px; opacity: 0; padding-inline-end: 12px; overflow: hidden; text-overflow: ellipsis; transition: opacity .12s ease; }
-  .sidebar:hover:not(:has(.nohover)) .sidebar-link, .sidebar:has(a:focus-visible) .sidebar-link, .sidebar:has(.sidebar-footer :focus-visible) .sidebar-link { width: 100%; transition-delay: .2s; }
+  .sidebar:hover:not(:has(.nohover)) .sidebar-link, .sidebar:has(a:focus-visible) .sidebar-link, .sidebar:has(.sidebar-footer :focus-visible) .sidebar-link { width: 100%; padding: 0; transition-delay: .2s; }
   .sidebar:hover:not(:has(.nohover)) .nav .lbl, .sidebar:has(a:focus-visible) .nav .lbl,
   .sidebar:hover:not(:has(.nohover)) .sidebar-link .lbl, .sidebar:has(a:focus-visible) .sidebar-link .lbl,
   .sidebar:has(.sidebar-footer :focus-visible) .sidebar-link .lbl { display: block; opacity: 1; transition: opacity .2s ease .3s; }
@@ -762,7 +763,7 @@ body.has-install .floating { inset-block-start: 68px; }
   .sidebar-footer .acct > summary .acct-text { position: absolute; inset-inline-start: 50px; inset-inline-end: 34px; inset-block: 0; align-content: center; opacity: 0; transition: opacity .12s ease; }
   .sidebar-footer .acct > summary .caret { position: absolute; inset-inline-end: 0; inset-block-start: 50%; display: grid; opacity: 0; transform: translateY(-50%); transition: opacity .12s ease; }
   .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary,
-  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary { width: 100%; transition-delay: .2s; }
+  .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary { width: 100%; padding-inline: 0; transition-delay: .2s; }
   .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary .acct-text, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary .acct-text,
   .sidebar:has(.sidebar-footer :focus-visible) .sidebar-footer .acct > summary .acct-text,
   .sidebar:hover:not(:has(.nohover)) .sidebar-footer .acct > summary .caret, .sidebar:has(a:focus-visible) .sidebar-footer .acct > summary .caret,
@@ -772,7 +773,7 @@ body.has-install .floating { inset-block-start: 68px; }
   .sidebar:has(.nav.solo) .sidebar-footer { display: flex; width: auto; gap: 12px; }
   .sidebar:has(.nav.solo) .sidebar-link { width: auto; height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); }
   .sidebar:has(.nav.solo) .sidebar-link:hover { background: var(--bg); color: var(--text); }
-  .sidebar:has(.nav.solo) .sidebar-link { position: static; justify-content: center; gap: 8px; }
+  .sidebar:has(.nav.solo) .sidebar-link { position: static; justify-content: center; gap: 8px; padding-inline: 12px; }
   .sidebar:has(.nav.solo) .sidebar-link .ico { position: static; width: 20px; height: 20px; }
   .sidebar:has(.nav.solo) .sidebar-link .lbl { display: block; flex: initial; min-width: initial; margin-inline-start: 0; opacity: 1; padding-inline-end: 0; }
   .sidebar:has(.nav.solo) .sidebar-footer .acct > summary { width: auto; padding-block: 5px; padding-inline: 6px 8px; border-color: var(--line); background: var(--card); }
